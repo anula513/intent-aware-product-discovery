@@ -1,5 +1,5 @@
 import pytest
-from metrics import recall_at_k, ndcg_at_k, average_precision_at_k, map_at_k
+from metrics import recall_at_k, precision_at_k, ndcg_at_k, average_precision_at_k, map_at_k
 
 
 def test_recall_finds_half():
@@ -51,3 +51,13 @@ def test_map_three_customers():
 def test_map_mismatched_lengths_raises():
     with pytest.raises(ValueError):
         map_at_k([["a"]], [{"a"}, {"b"}], k=12)
+
+
+def test_precision_seven_of_ten():
+    recs = ["a", "b", "c", "d", "e", "f", "g", "x", "y", "z"]
+    assert precision_at_k(recs, {"a", "b", "c", "d", "e", "f", "g", "q"}, k=10) == pytest.approx(0.7)
+
+
+def test_precision_fewer_results_than_k():
+    # only 2 results returned, both relevant → 2 / 10, missing slots count as misses
+    assert precision_at_k(["a", "b"], {"a", "b"}, k=10) == pytest.approx(0.2)
