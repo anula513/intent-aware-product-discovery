@@ -21,6 +21,19 @@ def recall_at_k(recommended: list, relevant: set, k: int) -> float:
     return relevant_in_top_k / len(relevant)
 
 
+def precision_at_k(recommended: list, relevant: set, k: int) -> float:
+    """Share of the top k recommended that are relevant.
+
+    Example: top 10 contains 7 relevant items → 0.7
+    Useful when a query has many correct answers (more than k), where recall@k can't reach 1.0.
+    """
+    if k <= 0:
+        return 0.0
+    top_k = list(dict.fromkeys(recommended[:k]))      # drop duplicates, keep order
+    hits = sum(1 for item in top_k if item in relevant)
+    return hits / k
+
+
 def ndcg_at_k(recommended: list, relevant: set, k: int) -> float:
     """Ranking quality of the top k: 1.0 = all relevant items at the very top.
 
